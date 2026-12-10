@@ -1,4 +1,4 @@
-FROM runpod/pytorch:2.4.0-py3.11-cuda12.4.1-runtime-ubuntu22.04
+FROM ollama/ollama:latest
 
 ENV DEBIAN_FRONTEND=noninteractive \
     OLLAMA_MODELS=/app/ollama_models \
@@ -7,28 +7,34 @@ ENV DEBIAN_FRONTEND=noninteractive \
     AI_UPSELL_MODEL_PROVIDER=ollama \
     AI_UPSELL_MODEL=qwen2.5:3b \
     AI_UPSELL_MODEL_BASE_URL=http://127.0.0.1:11434 \
-    AI_UPSELL_TIMEOUT=35.0
+    AI_UPSELL_TIMEOUT=35.0 \
+    PATH="/opt/venv/bin:$PATH"
 
 WORKDIR /app
 
-# Install curl, zstd, and Ollama
-RUN apt-get update && apt-get install -y --no-install-recommends curl zstd ca-certificates \
-    && curl -fsSL https://ollama.com/install.sh | sh \
+# Install Python 3, venv, curl, and CA certificates
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 python3-venv python3-pip curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
+
+# Create isolated Python virtual environment and install dependencies
+COPY requirements.txt .
+RUN python3 -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir --upgrade pip \
+    && /opt/venv/bin/pip install --no-cache-dir -r requirements.txt "runpod>=1.7.0"
 
 # Pre-download qwen2.5:3b directly into the image for fast FlashBoot cold starts
 RUN mkdir -p /app/ollama_models \
-    && ollama serve > /tmp/ollama_build.log 2>&1 & \
-    sleep 5 \
-    && ollama pull qwen2.5:3b \
-    && pkill -f "ollama serve" || true
-
-# Install Python dependencies + RunPod SDK
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt runpod>=1.7.0
+    && bash -c 'ollama serve > /tmp/ollama_build.log 2>&1 & OLLAMA_PID=$!; \
+        for i in $(seq 1 30); do curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 1; done; \
+        ollama pull qwen2.5:3b; \
+        kill $OLLAMA_PID 2>/dev/null || true; \
+        wait $OLLAMA_PID 2>/dev/null || true'
 
 # Copy AI upsell service code
 COPY app.py config.py llm_client.py models.py start_service.py rp_handler.py start_serverless.sh ./
 RUN chmod +x /app/start_serverless.sh
 
+# Override ollama/ollama default entrypoint so our startup script runs
+ENTRYPOINT []
 CMD ["/app/start_serverless.sh"]
