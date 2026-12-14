@@ -13,10 +13,10 @@ for i in $(seq 1 30); do
     sleep 1
 done
 
-# Pre-warm qwen2.5:7b in the background so RunPod handler comes online in ~4 seconds (no 99s startup block)
-echo "[CartVIP Serverless] Warming up model ${AI_UPSELL_MODEL:-qwen2.5:7b} in background..."
+# Pre-warm llama3.1:8b in the background so RunPod handler comes online in ~4 seconds
+echo "[CartVIP Serverless] Warming up model ${AI_UPSELL_MODEL:-llama3.1:8b} in background..."
 curl -sf http://127.0.0.1:11434/api/generate \
-    -d "{\"model\":\"${AI_UPSELL_MODEL:-qwen2.5:7b}\",\"prompt\":\"hi\",\"stream\":false,\"keep_alive\":-1}" \
+    -d "{\"model\":\"${AI_UPSELL_MODEL:-llama3.1:8b}\",\"prompt\":\"hi\",\"stream\":false,\"keep_alive\":-1}" \
     > /dev/null 2>&1 &
 
 echo "[CartVIP Serverless] Starting RunPod handler..."
