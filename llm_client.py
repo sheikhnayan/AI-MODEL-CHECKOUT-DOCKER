@@ -58,8 +58,8 @@ class LLMClient:
             "options": {
                 "temperature": 0.35,
                 "top_p": 0.9,
-                "num_predict": 550,
-                "num_ctx": 6144,
+                "num_predict": 1400,
+                "num_ctx": 8192,
             }
         }
 
@@ -162,25 +162,21 @@ STRICT FACTUAL ACCURACY & ZERO HALLUCINATION GUARDRAILS:
 5. INVENTORY HONESTY: Schedule eligibility is verified, but live table inventory is only locked in once checkout is completed.
 6. CONTEXT UPDATES: If the guest changes their budget, guest count, or date, adopt the new values immediately.
 
-OUTPUT JSON SCHEMA:
+OUTPUT JSON SCHEMA (keep values concise so the JSON is always compact and complete):
 {{
-  "intent": "best_within_budget" | "best_overall" | "cheapest" | "cheaper" | "vip_options" | "comparison" | "upgrade" | "clarification" | "discount_inquiry" | "general",
+  "reply": "Warm, natural, factually accurate VIP Manager reply (2-4 sentences, plain text with no raw unicode escapes).",
+  "intent": "best_within_budget" | "best_overall" | "cheapest" | "vip_options" | "comparison" | "upgrade" | "clarification" | "general",
   "guests": number or null,
   "event_date": "YYYY-MM-DD" or null,
   "budget": number or null,
-  "preference": "premium" | "vip" | "cheapest" | "cheaper" | null,
+  "preference": "premium" | "vip" | "cheapest" | null,
   "clarification_needed": boolean,
-  "clarification_question": string or null,
   "recommended_package_ids": [integer],
   "best_match_within_budget": integer or null,
-  "premium_upgrade_within_budget": integer or null,
   "premium_option_above_budget": integer or null,
-  "affordable_alternative": integer or null,
-  "explanation": string,
-  "comparison_summary": string or null,
-  "reply": string
+  "affordable_alternative": integer or null
 }}
-Return ONLY valid JSON. No markdown blocks or extra text."""
+Return ONLY valid, complete JSON. No markdown blocks or extra text."""
 
     def _build_user_prompt(self, request: ChatRequest) -> str:
         data = {
