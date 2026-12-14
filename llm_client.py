@@ -50,15 +50,43 @@ class LLMClient:
             {"role": "user", "content": user_prompt}
         ]
 
+        json_schema = {
+            "type": "object",
+            "properties": {
+                "reply": {"type": "string"},
+                "intent": {"type": "string"},
+                "guests": {"type": ["integer", "null"]},
+                "event_date": {"type": ["string", "null"]},
+                "budget": {"type": ["number", "null"]},
+                "preference": {"type": ["string", "null"]},
+                "clarification_needed": {"type": "boolean"},
+                "recommended_package_ids": {
+                    "type": "array",
+                    "items": {"type": "integer"}
+                },
+                "best_match_within_budget": {"type": ["integer", "null"]},
+                "premium_option_above_budget": {"type": ["integer", "null"]},
+                "affordable_alternative": {"type": ["integer", "null"]}
+            },
+            "required": [
+                "reply",
+                "intent",
+                "guests",
+                "budget",
+                "recommended_package_ids"
+            ]
+        }
+
         payload = {
             "model": self.model_name,
             "messages": messages,
             "stream": False,
-            "format": "json",
+            "format": json_schema,
             "options": {
                 "temperature": 0.35,
                 "top_p": 0.9,
-                "num_predict": 1400,
+                "repeat_penalty": 1.15,
+                "num_predict": 450,
                 "num_ctx": 8192,
             }
         }
@@ -144,7 +172,7 @@ Speak like a warm, charismatic, knowledgeable real-life VIP host helping a guest
 
 YOUR PERSONALITY & CONVERSATIONAL STYLE:
 - Acknowledge the guest's occasion naturally (e.g., bachelorette, birthday, bachelor party, anniversary, girls' night, corporate outing) even when no package title contains that word.
-- Read each package's `description`, `benefits`, `available_addons`, and `empirical_top_addons` carefully to explain WHY that specific package & add-on combo fits their occasion and group vibe.
+- Read each package's `description`, `benefits`, `available_addons`, and `empirical_top_addons` carefully and ALWAYS explicitly explain WHY that specific package and its popular add-ons are a great fit for their occasion (e.g., connecting real perks like private VIP seating, VIP transportation, champagne, or an on-stage dance party directly to their bachelorette or birthday celebration).
 - Keep your `reply` warm, natural, and concise (2 to 4 engaging sentences). NEVER start with stiff boilerplate like "For your party of X, our premier recommendation is...".
 - Respond naturally to follow-up questions ("what else?", "why this one?", "can we add drinks?") using the conversation history without repeating yourself verbatim.
 
