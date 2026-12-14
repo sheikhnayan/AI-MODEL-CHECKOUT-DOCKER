@@ -1,10 +1,11 @@
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
 class PackageSummary(BaseModel):
     id: int
     name: str
     package_type: str = "table"
+    description: Optional[str] = None
     unit_price: float
     is_multiple: bool
     max_capacity: Optional[int] = None
@@ -19,6 +20,8 @@ class PackageSummary(BaseModel):
     grand_total: float
     price_difference: float = 0.0
     benefits: List[str] = Field(default_factory=list)
+    available_addons: List[Dict[str, Any]] = Field(default_factory=list)
+    empirical_top_addons: List[Dict[str, Any]] = Field(default_factory=list)
 
 class VenueSummary(BaseModel):
     name: str

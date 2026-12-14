@@ -5,7 +5,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     OLLAMA_NUM_PARALLEL=4 \
     OLLAMA_KEEP_ALIVE=-1 \
     AI_UPSELL_MODEL_PROVIDER=ollama \
-    AI_UPSELL_MODEL=qwen2.5:3b \
+    AI_UPSELL_MODEL=qwen2.5:7b \
     AI_UPSELL_MODEL_BASE_URL=http://127.0.0.1:11434 \
     AI_UPSELL_TIMEOUT=35.0 \
     PATH="/opt/venv/bin:$PATH"
@@ -23,11 +23,11 @@ RUN python3 -m venv /opt/venv \
     && /opt/venv/bin/pip install --no-cache-dir --upgrade pip \
     && /opt/venv/bin/pip install --no-cache-dir -r requirements.txt "runpod>=1.7.0"
 
-# Pre-download qwen2.5:3b directly into the image for fast FlashBoot cold starts
+# Pre-download qwen2.5:7b directly into the image for fast FlashBoot cold starts
 RUN mkdir -p /app/ollama_models \
     && bash -c 'ollama serve > /tmp/ollama_build.log 2>&1 & OLLAMA_PID=$!; \
         for i in $(seq 1 30); do curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 1; done; \
-        ollama pull qwen2.5:3b; \
+        ollama pull qwen2.5:7b; \
         kill $OLLAMA_PID 2>/dev/null || true; \
         wait $OLLAMA_PID 2>/dev/null || true'
 

@@ -13,10 +13,10 @@ for i in $(seq 1 30); do
     sleep 1
 done
 
-# Pre-warm qwen2.5:3b into GPU VRAM before accepting jobs
-echo "[CartVIP Serverless] Warming up model ${AI_UPSELL_MODEL:-qwen2.5:3b}..."
+# Pre-warm qwen2.5:7b into GPU VRAM before accepting jobs
+echo "[CartVIP Serverless] Warming up model ${AI_UPSELL_MODEL:-qwen2.5:7b}..."
 curl -sf http://127.0.0.1:11434/api/generate \
-    -d "{\"model\":\"${AI_UPSELL_MODEL:-qwen2.5:3b}\",\"prompt\":\"hi\",\"stream\":false,\"keep_alive\":-1}" \
+    -d "{\"model\":\"${AI_UPSELL_MODEL:-qwen2.5:7b}\",\"prompt\":\"hi\",\"stream\":false,\"keep_alive\":-1}" \
     > /dev/null 2>&1 || true
 
 echo "[CartVIP Serverless] Starting RunPod handler..."
